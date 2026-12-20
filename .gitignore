@@ -1,55 +1,16 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
-# dependencies
+# dependencies and build output
 /node_modules
-/.pnp
-.pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
-/documentation/
-
-# testing
-/coverage
-
-# next.js
 /.next/
-/out/
+next-env.d.ts
+*.tsbuildinfo
 
-# production
-/build
-
-# misc
-.DS_Store
-*.pem
-
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
-
-# parsed document cache
+# parsed documents and AI replies
 /.cache/
 
-# env files (can opt-in for committing if needed)
+# secrets
 .env*
 !.env.example
 
-# vercel
-.vercel
-
-# typescript
-*.tsbuildinfo
-next-env.d.ts
-
-# antigravity
-.antigravitycli/
-viva_prep.aux
-viva_prep.out
-viva_prep.tex
-viva_prep.log
-viva_prep.toc
-viva_prep.pdf
+# logs and OS files
+*.log
+.DS_Store

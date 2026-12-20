@@ -72,7 +72,7 @@ npm install
 cp .env.example .env.local      # then fill in your keys
 ```
 
-Set up the database: open the **SQL Editor** in Supabase, paste all of [`supabase/setup_all.sql`](supabase/setup_all.sql) and run it.
+Set up the database: open the **SQL Editor** in Supabase, paste all of [`supabase/schema.sql`](supabase/schema.sql) and run it.
 
 ```bash
 node create_user.js you@example.com   # create your login
@@ -120,7 +120,6 @@ Copy `.env.example` to `.env.local`. Never commit that file.
 | `LLM_RPM_LIMIT` | | Requests per minute. Default `30` |
 | `LLM_MAX_CHUNKS` | | Cap on parts per step, to save quota. `0` (default) reads everything |
 | `LLAMA_PARSE_PREMIUM` | | `true` for higher-quality parsing at many more credits per page |
-| `DATABASE_POOLED_URL` | | Only for `node setup_db.js` |
 
 ### Saving quota
 
@@ -193,7 +192,7 @@ This is a small sample, not a benchmark. **Verify figures against the filing bef
 | "This account does not have access" | Create the login with `create_user.js`, not the Supabase dashboard |
 | Document says "Waiting for AI quota" | Nothing. Leave the app running and it resumes |
 | Document shows "failed" | Read the message, then press **Retry** |
-| "Could not find the table" | Run `supabase/setup_all.sql` |
+| "Could not find the table" | Run `supabase/schema.sql` |
 | Numbers in tables look wrong | Set `LLAMA_PARSE_PREMIUM=true` and upload again |
 
 ## License and credit

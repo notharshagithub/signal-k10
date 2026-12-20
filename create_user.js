@@ -1,5 +1,5 @@
 // Create a login:  node create_user.js you@example.com
-require("dotenv").config({ path: ".env.local", quiet: true });
+process.loadEnvFile(".env.local");
 const readline = require("readline");
 const { createClient } = require("@supabase/supabase-js");
 

@@ -615,3 +615,88 @@ CREATE POLICY "Allow public read" ON pipeline_runs FOR SELECT USING (true);
 -- ═══════════════════════════════════════════════════════════════════════════════
 -- Schema complete. Run this in the Supabase SQL Editor.
 -- ═══════════════════════════════════════════════════════════════════════════════
+
+
+-- Private storage bucket for filings
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('documents', 'documents', false)
+ON CONFLICT (id) DO UPDATE SET public = false;
+
+-- Live status updates
+ALTER TABLE public.documents REPLICA IDENTITY FULL;
+      
+      -- Ensure publication exists
+      DO $$
+      BEGIN
+          IF NOT EXISTS (SELECT 1 FROM pg_publication WHERE pubname = 'supabase_realtime') THEN
+              CREATE PUBLICATION supabase_realtime;
+          END IF;
+      END
+      $$;
+
+      -- Add table to publication if not already there
+      DO $$
+      BEGIN
+          IF NOT EXISTS (
+              SELECT 1 FROM pg_publication_tables 
+              WHERE pubname = 'supabase_realtime' AND tablename = 'documents'
+          ) THEN
+              ALTER PUBLICATION supabase_realtime ADD TABLE public.documents;
+          END IF;
+      END
+      $$;
+
+-- Lock down data and files to signed-in analysts. Safe to run again.
+DROP POLICY IF EXISTS "Allow public read" ON public.companies;
+DROP POLICY IF EXISTS "Analysts read" ON public.companies;
+CREATE POLICY "Analysts read" ON public.companies FOR SELECT TO authenticated
+  USING ((auth.jwt() -> 'app_metadata' ->> 'role') = 'analyst');
+DROP POLICY IF EXISTS "Allow public read" ON public.documents;
+DROP POLICY IF EXISTS "Analysts read" ON public.documents;
+CREATE POLICY "Analysts read" ON public.documents FOR SELECT TO authenticated
+  USING ((auth.jwt() -> 'app_metadata' ->> 'role') = 'analyst');
+DROP POLICY IF EXISTS "Allow public read" ON public.document_sections;
+DROP POLICY IF EXISTS "Analysts read" ON public.document_sections;
+CREATE POLICY "Analysts read" ON public.document_sections FOR SELECT TO authenticated
+  USING ((auth.jwt() -> 'app_metadata' ->> 'role') = 'analyst');
+DROP POLICY IF EXISTS "Allow public read" ON public.financial_metrics;
+DROP POLICY IF EXISTS "Analysts read" ON public.financial_metrics;
+CREATE POLICY "Analysts read" ON public.financial_metrics FOR SELECT TO authenticated
+  USING ((auth.jwt() -> 'app_metadata' ->> 'role') = 'analyst');
+DROP POLICY IF EXISTS "Allow public read" ON public.competitor_benchmarks;
+DROP POLICY IF EXISTS "Analysts read" ON public.competitor_benchmarks;
+CREATE POLICY "Analysts read" ON public.competitor_benchmarks FOR SELECT TO authenticated
+  USING ((auth.jwt() -> 'app_metadata' ->> 'role') = 'analyst');
+DROP POLICY IF EXISTS "Allow public read" ON public.tone_analyses;
+DROP POLICY IF EXISTS "Analysts read" ON public.tone_analyses;
+CREATE POLICY "Analysts read" ON public.tone_analyses FOR SELECT TO authenticated
+  USING ((auth.jwt() -> 'app_metadata' ->> 'role') = 'analyst');
+DROP POLICY IF EXISTS "Allow public read" ON public.tone_embeddings;
+DROP POLICY IF EXISTS "Analysts read" ON public.tone_embeddings;
+CREATE POLICY "Analysts read" ON public.tone_embeddings FOR SELECT TO authenticated
+  USING ((auth.jwt() -> 'app_metadata' ->> 'role') = 'analyst');
+DROP POLICY IF EXISTS "Allow public read" ON public.risk_factors;
+DROP POLICY IF EXISTS "Analysts read" ON public.risk_factors;
+CREATE POLICY "Analysts read" ON public.risk_factors FOR SELECT TO authenticated
+  USING ((auth.jwt() -> 'app_metadata' ->> 'role') = 'analyst');
+DROP POLICY IF EXISTS "Allow public read" ON public.risk_embeddings;
+DROP POLICY IF EXISTS "Analysts read" ON public.risk_embeddings;
+CREATE POLICY "Analysts read" ON public.risk_embeddings FOR SELECT TO authenticated
+  USING ((auth.jwt() -> 'app_metadata' ->> 'role') = 'analyst');
+DROP POLICY IF EXISTS "Allow public read" ON public.risk_comparisons;
+DROP POLICY IF EXISTS "Analysts read" ON public.risk_comparisons;
+CREATE POLICY "Analysts read" ON public.risk_comparisons FOR SELECT TO authenticated
+  USING ((auth.jwt() -> 'app_metadata' ->> 'role') = 'analyst');
+DROP POLICY IF EXISTS "Allow public read" ON public.investment_memos;
+DROP POLICY IF EXISTS "Analysts read" ON public.investment_memos;
+CREATE POLICY "Analysts read" ON public.investment_memos FOR SELECT TO authenticated
+  USING ((auth.jwt() -> 'app_metadata' ->> 'role') = 'analyst');
+DROP POLICY IF EXISTS "Allow public read" ON public.pipeline_runs;
+DROP POLICY IF EXISTS "Analysts read" ON public.pipeline_runs;
+CREATE POLICY "Analysts read" ON public.pipeline_runs FOR SELECT TO authenticated
+  USING ((auth.jwt() -> 'app_metadata' ->> 'role') = 'analyst');
+UPDATE storage.buckets SET public = false WHERE id = 'documents';
+DROP POLICY IF EXISTS "Public Access" ON storage.objects;
+DROP POLICY IF EXISTS "Analysts read documents" ON storage.objects;
+CREATE POLICY "Analysts read documents" ON storage.objects FOR SELECT TO authenticated
+  USING (bucket_id = 'documents' AND (auth.jwt() -> 'app_metadata' ->> 'role') = 'analyst');
